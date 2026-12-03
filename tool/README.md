@@ -29,7 +29,7 @@ Light phones don't have a share menu, so sharing goes through Light's Tool Manag
 | Privacy | No internet permission, analytics or tracking. Recordings only leave the phone if you download them with the Tool Manager, and About says so. |
 | No advertising | None. |
 | Open source | MIT, see [LICENSE](LICENSE). |
-| SDK compliance | Built with Light's SDK, and built against v0.2.0 (the version Light's build server uses). The microphone permission goes through LightOS, and sharing uses the SDK's Tool Manager support. |
+| SDK compliance | Built with Light's SDK (v0.2.15). The microphone permission goes through LightOS, renaming uses the SDK's `editText` so it gets LightOS's own keyboard, and sharing uses the SDK's Tool Manager support. |
 | Design | Light's own components: top and bottom bars, icons, text styles, lists, text entry, progress bar and full-screen notice, in light or dark. The bars and timers use Light's colours and font. |
 | Longevity | Works offline, depends only on Light's SDK, and saves plain .m4a files. |
 | Legal | No third-party services or content. |

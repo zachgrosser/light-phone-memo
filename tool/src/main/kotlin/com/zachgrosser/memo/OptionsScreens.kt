@@ -1,13 +1,11 @@
 package com.zachgrosser.memo
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,10 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
-import com.thelightphone.sdk.rememberKeyboardOptions
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightScrollView
-import com.thelightphone.sdk.ui.LightTextInputEditor
-import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.LightTopBar
 import com.thelightphone.sdk.ui.LightTopBarCenter
 import com.thelightphone.sdk.ui.gridUnitsAsDp
@@ -45,8 +41,9 @@ class OptionsScreen(
                 message = message,
                 onBack = { goBack() },
                 onRename = {
-                    navigateTo({ TextEntryScreen(it, "Rename", name) }) { typed ->
-                        when (val newName = store.rename(name, typed)) {
+                    editText(title = "Rename", text = name, singleLine = true, submitLabel = "SAVE") { result ->
+                        if (result !is LightTextEditResult.Submitted) return@editText
+                        when (val newName = store.rename(name, result.text)) {
                             null -> message = "Couldn't rename it. Try a different name."
                             name -> Unit
                             else -> goBack(OptionsResult.Renamed(newName))
@@ -82,31 +79,6 @@ internal fun OptionsContent(
             ListRow(title = "Share", onClick = onShare, detail = "Download it to a computer")
             ListRow(title = "Delete", onClick = onDelete)
             Spacer(Modifier.height(unit))
-        }
-    }
-}
-
-class TextEntryScreen(
-    sealedActivity: SealedLightActivity,
-    private val title: String,
-    private val initialValue: String,
-) : SimpleLightScreen<String>(sealedActivity) {
-
-    @Composable
-    override fun Content() {
-        val text = rememberTextFieldState(initialValue)
-        val keyboardOptions = rememberKeyboardOptions()
-        MemoTheme {
-            LightTextInputEditor(
-                title = title,
-                state = text,
-                keyboardOptionsFlow = keyboardOptions,
-                onSubmit = { goBack(it.toString()) },
-                onBack = { goBack() },
-                submitLabel = "SAVE",
-                singleLine = true,
-                modifier = Modifier.background(LightThemeTokens.colors.background),
-            )
         }
     }
 }
