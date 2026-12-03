@@ -46,7 +46,7 @@ scripts/emulator.sh screen flip   # the virtual phone takes the Flip's screen si
 scripts/emulator.sh screen lp3    # and back
 ```
 
-**Typing on a hardware keyboard.** With the emulator window in front, your computer's keyboard acts as a hardware keyboard plugged into the phone: typing on it goes into Memo's rename screen. (If nothing happens, the setting is off: in **Device Manager**, edit the virtual phone, open **Advanced Settings** and tick **Enable keyboard input**.)
+**Typing on a hardware keyboard.** With the emulator window in front, your computer's keyboard acts as a hardware keyboard plugged into the phone: typing on it goes into the rename screen. (If nothing happens, the setting is off: in **Device Manager**, edit the virtual phone, open **Advanced Settings** and tick **Enable keyboard input**.)
 
 Faster still: open `tool/src/main/kotlin/com/zachgrosser/memo/MemoPreviews.kt` and click **Split** at the top right. Every screen appears at both sizes, without an emulator.
 
