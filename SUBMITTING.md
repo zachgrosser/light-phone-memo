@@ -11,7 +11,7 @@ Light builds and signs community tools from a **public** GitHub repo, then revie
 - [ ] **Checked both screen sizes** in `MemoPreviews.kt` or with `scripts/emulator.sh screen flip`.
 - [ ] **Version bumped** in `tool/lighttool.toml`: `versionCode` must be higher than the last build sent to Light; `versionName` is what people see (e.g. `1.0.0`).
 - [ ] **`id` is `com.zachgrosser.memo`** and `serverPackage` is `com.lightos`. The id can never change after the first submission.
-- [ ] **About reviewed:** recordings stay on the phone, no internet permission in `lighttool.toml`, and the storage figures look right.
+- [ ] **Settings reviewed:** recordings stay on the phone, no internet permission in `lighttool.toml`, and the storage figures look right.
 - [ ] **Against Light's [Tool Guidelines](TOOL_GUIDELINES.md):** intentional (a recorder; no feeds or notifications), private (no internet access; recordings stay on the phone; disclosed), no ads, open source (MIT), built with the SDK, Light's design components.
 - [ ] **We can explain every change in our own words.** Light's team reviews each submitted build before approving it.
 

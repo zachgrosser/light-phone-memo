@@ -123,6 +123,20 @@ fun ListRow(title: String, onClick: (() -> Unit)?, detail: String? = null, trail
 }
 
 @Composable
+fun SettingRow(label: String, value: String, onClick: () -> Unit) {
+    val unit = 1f.gridUnitsAsDp()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .lightClickable(onClick = onClick)
+            .padding(top = unit * 0.5f, bottom = unit * 0.5f, end = unit),
+    ) {
+        LightText(text = label, variant = LightTextVariant.Detail)
+        LightText(text = value, variant = LightTextVariant.Copy)
+    }
+}
+
+@Composable
 fun ListHeading(text: String) {
     val unit = 1f.gridUnitsAsDp()
     LightText(

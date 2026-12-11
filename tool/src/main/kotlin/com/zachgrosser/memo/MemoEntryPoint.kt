@@ -15,7 +15,7 @@ object MemoEntryPoint : LightEntryPoint {
                 FileBrowserSpec(
                     label = "Recordings",
                     path = RecordingStore.RECORDINGS_PATH,
-                    headerText = "Voice recordings from Memo, as .m4a audio files. Download one to keep it on this computer.",
+                    headerText = "Voice recordings from Memo, as .m4a or .wav audio files. Download one to keep it on this computer.",
                 ),
             ),
         ),

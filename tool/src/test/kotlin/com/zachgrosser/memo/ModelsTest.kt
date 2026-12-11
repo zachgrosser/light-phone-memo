@@ -97,4 +97,22 @@ class ModelsTest {
         assertEquals(25f, Waveform.positionOf(2_500))
         assertEquals(2_500, Waveform.millisAt(25f))
     }
+
+    @Test
+    fun qualityDefaultsToStandard() {
+        assertEquals(Quality.Standard, Quality.fromName(null))
+        assertEquals(Quality.Standard, Quality.fromName("Something else"))
+        assertEquals(Quality.Lossless, Quality.fromName("Lossless"))
+        assertEquals(listOf("m4a", "wav"), Quality.extensions)
+    }
+
+    @Test
+    fun recordingTimeLeftKeepsTheLastTwoPercent() {
+        val gb = 1_000_000_000L
+        assertEquals("about 31 hours", recordingTimeLeft(StorageInfo(30 * gb, 1000 * gb), Quality.Lossless))
+        assertEquals("about 5 days", recordingTimeLeft(StorageInfo(60 * gb, 1000 * gb), Quality.Lossless))
+        assertEquals("about 86 days", recordingTimeLeft(StorageInfo(80 * gb, 1000 * gb), Quality.Standard))
+        assertEquals("about 94 minutes", recordingTimeLeft(StorageInfo(20 * gb + 500_000_000, 1000 * gb), Quality.Lossless))
+        assertEquals("no time", recordingTimeLeft(StorageInfo(15 * gb, 1000 * gb), Quality.Standard))
+    }
 }

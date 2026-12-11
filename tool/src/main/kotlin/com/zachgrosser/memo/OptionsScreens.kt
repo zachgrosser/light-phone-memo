@@ -90,12 +90,13 @@ class ShareScreen(
 
     @Composable
     override fun Content() {
-        MemoTheme { ShareContent(name, onBack = { goBack() }) }
+        val fileName = remember { recordingStore(lightContext.filesDir).fileFor(name).name }
+        MemoTheme { ShareContent(fileName, onBack = { goBack() }) }
     }
 }
 
 @Composable
-internal fun ShareContent(name: String, onBack: () -> Unit) {
+internal fun ShareContent(fileName: String, onBack: () -> Unit) {
     val unit = 1f.gridUnitsAsDp()
     Column(modifier = Modifier.fillMaxSize()) {
         LightTopBar(leftButton = backButton(onBack), center = LightTopBarCenter.Text("Share"))
@@ -103,7 +104,7 @@ internal fun ShareContent(name: String, onBack: () -> Unit) {
             Note("Copy this recording to a computer with Light's Tool Manager:")
             Note("1. Put the phone and the computer on the same Wi-Fi.")
             Note("2. Open the Tool Manager in the computer's web browser.")
-            Note("3. Choose Memo, then Recordings, and download \"$name.$RECORDING_EXTENSION\".")
+            Note("3. Choose Memo, then Recordings, and download \"$fileName\".")
             Note("From there it can be sent like any other audio file. It goes straight from the phone to the computer, never through the internet.")
             Spacer(Modifier.height(unit))
         }
