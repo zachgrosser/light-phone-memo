@@ -27,13 +27,13 @@ private val SAMPLE_STORAGE = StorageInfo(41_200_000_000, 128_000_000_000)
 @LightDevicePreviews
 @Composable
 private fun HomeEmptyPreview() = MemoTheme {
-    HomeContent(HomeState(loaded = true), onOpen = {}, onRecord = {}, onAbout = {})
+    HomeContent(HomeState(loaded = true), onOpen = {}, onRecord = {}, onSettings = {})
 }
 
 @LightDevicePreviews
 @Composable
 private fun HomePreview() = MemoTheme {
-    HomeContent(HomeState(loaded = true, recordings = SAMPLE_RECORDINGS), onOpen = {}, onRecord = {}, onAbout = {})
+    HomeContent(HomeState(loaded = true, recordings = SAMPLE_RECORDINGS), onOpen = {}, onRecord = {}, onSettings = {})
 }
 
 @LightDevicePreviews
@@ -94,11 +94,17 @@ private fun OptionsPreview() = MemoTheme {
 @LightDevicePreviews
 @Composable
 private fun SharePreview() = MemoTheme {
-    ShareContent("Grocery list", onBack = {})
+    ShareContent("Grocery list.m4a", onBack = {})
 }
 
 @LightDevicePreviews
 @Composable
-private fun AboutPreview() = MemoTheme {
-    AboutContent(AboutState(SAMPLE_STORAGE, recordingCount = 3, recordingBytes = 38_500_000), onBack = {})
+private fun SettingsPreview() = MemoTheme {
+    SettingsContent(Quality.Standard, StorageUse(SAMPLE_STORAGE, recordingCount = 3, recordingBytes = 38_500_000), onQuality = {}, onBack = {})
+}
+
+@LightDevicePreviews
+@Composable
+private fun QualityPreview() = MemoTheme {
+    QualityContent(onChoose = {}, onBack = {})
 }

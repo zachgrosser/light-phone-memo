@@ -5,7 +5,18 @@ import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
-const val RECORDING_EXTENSION = "m4a"
+enum class Quality(val extension: String, val bytesPerSecond: Int) {
+    // 64 kbps AAC, mono.
+    Standard("m4a", 8_000),
+    // 16-bit PCM at 44.1 kHz, mono.
+    Lossless("wav", 88_200);
+
+    companion object {
+        val extensions = entries.map { it.extension }
+
+        fun fromName(name: String?) = entries.firstOrNull { it.name == name } ?: Standard
+    }
+}
 
 object RecordingNames {
 
@@ -76,6 +87,18 @@ fun formatBytes(bytes: Long): String {
         unit == 0 -> "$bytes bytes"
         value < 100 -> "%.1f %s".format(Locale.ROOT, value, units[unit]).replace(".0 ", " ")
         else -> "${value.roundToInt()} ${units[unit]}"
+    }
+}
+
+// Space Memo can still record into before it stops at FULL_FRACTION.
+fun recordingTimeLeft(storage: StorageInfo, quality: Quality): String {
+    val usable = storage.freeBytes - (storage.totalBytes * StorageLevel.FULL_FRACTION).toLong()
+    val minutes = (usable.coerceAtLeast(0) / quality.bytesPerSecond / 60)
+    return when {
+        minutes < 1 -> "no time"
+        minutes < 120 -> if (minutes == 1L) "about 1 minute" else "about $minutes minutes"
+        minutes < 48 * 60 -> "about ${minutes / 60} hours"
+        else -> "about ${minutes / 60 / 24} days"
     }
 }
 

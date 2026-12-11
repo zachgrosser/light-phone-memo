@@ -88,7 +88,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, HomeVi
                 state = state,
                 onOpen = { name -> navigateTo({ PlayerScreen(it, name) }) },
                 onRecord = { navigateTo({ RecordScreen(it) }) },
-                onAbout = { navigateTo({ AboutScreen(it) }) },
+                onSettings = { navigateTo({ SettingsScreen(it) }) },
             )
             state.storage?.takeIf { state.showLowStorage }?.let {
                 FullScreenNotice(lowStorageMessage(it), onClose = viewModel::closeLowStorage)
@@ -109,7 +109,7 @@ internal fun HomeContent(
     state: HomeState,
     onOpen: (String) -> Unit,
     onRecord: () -> Unit,
-    onAbout: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val unit = 1f.gridUnitsAsDp()
     Column(modifier = Modifier.fillMaxSize()) {
@@ -132,7 +132,7 @@ internal fun HomeContent(
         }
         LightBottomBar(
             items = listOf(
-                LightBarButton.LightIcon(icon = LightIcons.SETTINGS, onClick = onAbout, contentDescription = "About and storage"),
+                LightBarButton.LightIcon(icon = LightIcons.SETTINGS, onClick = onSettings, contentDescription = "Settings"),
                 LightBarButton.LightIcon(icon = LightIcons.MICROPHONE, onClick = onRecord, contentDescription = "Record"),
                 null,
             ),

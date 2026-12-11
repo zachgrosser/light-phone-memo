@@ -56,17 +56,22 @@ data class RecordState(
     val name: String = "",
     val elapsedMillis: Long = 0,
     val samples: Int = 0,
+    val quality: Quality = Quality.Standard,
     val notice: String? = null,
 )
 
-class RecordViewModel(private val store: RecordingStore, private val filesDir: File) : LightViewModel<Unit>() {
+class RecordViewModel(
+    private val store: RecordingStore,
+    private val settings: MemoSettings,
+    private val filesDir: File,
+) : LightViewModel<Unit>() {
 
     private val _state = MutableStateFlow(RecordState())
     val state: StateFlow<RecordState> = _state
 
     val levels = ArrayList<Int>()
 
-    private var recorder: Recorder? = null
+    private var recorder: AudioRecorder? = null
     private var ticker: Job? = null
     private var lowWarned = false
 
@@ -112,7 +117,8 @@ class RecordViewModel(private val store: RecordingStore, private val filesDir: F
             return
         }
         val name = RecordingNames.default(LocalDateTime.now())
-        val newRecorder = Recorder(store.inProgressFile)
+        val quality = settings.quality()
+        val newRecorder = recorderFor(quality, store.inProgressFile(quality))
         val started = withContext(Dispatchers.IO) { runCatching { newRecorder.start() } }
         if (started.isFailure) {
             newRecorder.release()
@@ -128,6 +134,7 @@ class RecordViewModel(private val store: RecordingStore, private val filesDir: F
             it.copy(
                 phase = RecordPhase.Recording,
                 name = name,
+                quality = quality,
                 notice = if (lowWarned) lowStorageMessage(storage) else null,
             )
         }
@@ -188,11 +195,12 @@ class RecordViewModel(private val store: RecordingStore, private val filesDir: F
         recorder = null
         ticker?.cancel()
         val name = _state.value.name
+        val quality = _state.value.quality
         val finalLevels = levels.toList()
         _state.update { it.copy(phase = RecordPhase.Saving, elapsedMillis = elapsed(), notice = notice) }
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                if (rec.stop()) store.saveInProgress(name, finalLevels) else store.discardInProgress()
+                if (rec.stop()) store.saveInProgress(name, finalLevels, quality) else store.discardInProgress()
             }
             _state.update { it.copy(phase = RecordPhase.Finished) }
         }
@@ -204,7 +212,8 @@ class RecordViewModel(private val store: RecordingStore, private val filesDir: F
     override fun onCleared() {
         recorder?.let { rec ->
             ticker?.cancel()
-            if (rec.stop()) store.saveInProgress(_state.value.name, levels.toList()) else store.discardInProgress()
+            val state = _state.value
+            if (rec.stop()) store.saveInProgress(state.name, levels.toList(), state.quality) else store.discardInProgress()
         }
         recorder = null
         super.onCleared()
@@ -217,7 +226,7 @@ class RecordScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, Reco
         get() = RecordViewModel::class.java
 
     override fun createViewModel() =
-        RecordViewModel(recordingStore(lightContext.filesDir), lightContext.filesDir)
+        RecordViewModel(recordingStore(lightContext.filesDir), MemoSettings(lightContext.dataStore), lightContext.filesDir)
 
     @Composable
     override fun Content() {
@@ -289,7 +298,11 @@ internal fun RecordContent(
                 style = LightThemeTokens.typography.title,
                 modifier = Modifier.padding(top = unit),
             )
-            LightText(text = state.name, variant = LightTextVariant.Detail, lighten = true)
+            LightText(
+                text = if (state.quality == Quality.Lossless) "${state.name} · Lossless" else state.name,
+                variant = LightTextVariant.Detail,
+                lighten = true,
+            )
             WaveformView(
                 levels = levels,
                 position = state.samples.toFloat(),

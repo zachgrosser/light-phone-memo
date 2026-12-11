@@ -19,9 +19,9 @@ class RecordingStoreTest {
         dir.deleteRecursively()
     }
 
-    private fun record(name: String, levels: List<Int> = listOf(1, 2, 3)): String? {
-        store.inProgressFile.writeText("audio")
-        return store.saveInProgress(name, levels)
+    private fun record(name: String, levels: List<Int> = listOf(1, 2, 3), quality: Quality = Quality.Standard): String? {
+        store.inProgressFile(quality).writeText("audio")
+        return store.saveInProgress(name, levels, quality)
     }
 
     @Test
@@ -29,7 +29,7 @@ class RecordingStoreTest {
         assertEquals(File(dir, "shared/recordings"), store.recordingsDir)
         record("2026.10.30 1405")
         assertTrue(File(dir, "shared/recordings/2026.10.30 1405.m4a").isFile)
-        assertFalse(store.inProgressFile.exists())
+        assertFalse(store.inProgressFile(Quality.Standard).exists())
     }
 
     @Test
@@ -96,8 +96,33 @@ class RecordingStoreTest {
 
     @Test
     fun discardInProgress() {
-        store.inProgressFile.writeText("half")
+        Quality.entries.forEach { store.inProgressFile(it).writeText("half") }
         store.discardInProgress()
-        assertFalse(store.inProgressFile.exists())
+        Quality.entries.forEach { assertFalse(store.inProgressFile(it).exists()) }
+    }
+
+    @Test
+    fun losslessRecordingsAreWav() {
+        record("Interview", quality = Quality.Lossless)
+        assertTrue(File(dir, "shared/recordings/Interview.wav").isFile)
+        assertEquals(File(store.recordingsDir, "Interview.wav"), store.fileFor("Interview"))
+        assertEquals(listOf("Interview"), store.list().map { it.name })
+    }
+
+    @Test
+    fun namesStayUniqueAcrossFormats() {
+        record("A", quality = Quality.Lossless)
+        assertEquals("A (2)", record("A"))
+        assertEquals(setOf("A.wav", "A (2).m4a"), store.files().map { it.name }.toSet())
+    }
+
+    @Test
+    fun renameAndDeleteKeepTheFormat() {
+        record("A", listOf(4), Quality.Lossless)
+        assertEquals("B", store.rename("A", "B"))
+        assertEquals("B.wav", store.fileFor("B").name)
+        assertEquals(listOf(4), store.waveform("B"))
+        assertTrue(store.delete("B"))
+        assertTrue(store.files().isEmpty())
     }
 }
